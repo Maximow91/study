@@ -2,7 +2,7 @@ import { echoMessageUseCase } from "../application/echo-message-use-case.mjs";
 
 // Запускает бота по расписанию и показывает в консоли, что происходит.
 
-export const telegramPollingService = {
+export const telegramPollingServer = {
   intervalMs: 5000,
 
   async tick() {
@@ -17,6 +17,6 @@ export const telegramPollingService = {
   },
 
   start() {
-    setInterval(telegramPollingService.tick, telegramPollingService.intervalMs);
+    setInterval(telegramPollingServer.tick, telegramPollingServer.intervalMs);
   },
 };

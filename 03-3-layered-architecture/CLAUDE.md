@@ -7,7 +7,7 @@
 ```
 03-3-layered-architecture/
 ├── index.mjs                         точка входа: только запуск presentation
-├── presentation/<имя>-service.mjs    как бот запускается и что показывает
+├── presentation/<имя>-server.mjs     как бот запускается и что показывает
 ├── application/<имя>-use-case.mjs    что бот делает
 └── adapters/<имя>-client.mjs         как бот общается с внешним миром
 ```
@@ -24,7 +24,7 @@
 
 - **Классы не используем.** Каждый модуль слоя — объектный литерал, экспортируемый как `export const`.
 - Состояние (например, `offset`) хранится полем объекта.
-- Внутри методов обращаемся к объекту по имени (`telegramApiClient.offset`), **не через `this`**. Тогда метод можно передать как колбэк, например `setInterval(telegramPollingService.tick, ...)`.
+- Внутри методов обращаемся к объекту по имени (`telegramApiClient.offset`), **не через `this`**. Тогда метод можно передать как колбэк, например `setInterval(telegramPollingServer.tick, ...)`.
 - Модуль при импорте ничего не запускает. Запуск — только в `index.mjs`.
 
 ### Ответственность слоёв (separation of concerns)
@@ -48,17 +48,17 @@
 
 | Слой | Объект (camelCase) | Файл (kebab-case) |
 |---|---|---|
-| Presentation | `telegramPollingService` | `telegram-polling-service.mjs` |
+| Presentation | `telegramPollingServer` | `telegram-polling-server.mjs` |
 | Application | `echoMessageUseCase` | `echo-message-use-case.mjs` |
 | Adapters | `telegramApiClient` | `telegram-api-client.mjs` |
 
-Суффиксы ролей: `...Service` в presentation, `...UseCase` в application, `...Client` в adapters. Один объект — один файл. Имена папок слоёв: `presentation`, `application`, `adapters`.
+Суффиксы ролей: `...Server` в presentation, `...UseCase` в application, `...Client` в adapters. Один объект — один файл. Имена папок слоёв: `presentation`, `application`, `adapters`.
 
 ### Куда класть новое
 
 - Новый сценарий поведения бота → новый `...UseCase` в `application/`.
 - Новый внешний сервис (другой API, файл, база) → новый `...Client` в `adapters/`.
-- Новый способ запуска или вывода (webhook, CLI) → новый `...Service` в `presentation/`.
+- Новый способ запуска или вывода (webhook, CLI) → новый `...Server` в `presentation/`.
 - Если деталь специфична для Telegram (например, цитата через `blockquote`), она живёт в адаптере. Use case передаёт смысл (`intro`, `quote`), а адаптер собирает формат Telegram.
 
 ## Работа с Telegram Bot API
