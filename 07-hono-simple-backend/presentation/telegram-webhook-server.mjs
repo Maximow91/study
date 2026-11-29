@@ -8,7 +8,7 @@ import { echoMessageUseCase } from "../application/echo-message-use-case.mjs";
 
 export const telegramWebhookServer = {
   // Адрес туннеля меняется при каждом запуске cloudflared
-  url: "https://jenny-attempts-bay-dont.trycloudflare.com/telegram/webhook",
+  url: "https://nascar-vacuum-prepared-usa.trycloudflare.com/telegram/webhook",
 
   async handleUpdate(c) {
     // Telegram присылает секрет из setWebhook в этом заголовке.
