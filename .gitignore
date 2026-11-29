@@ -1,0 +1,9 @@
+# Секреты: токен бота
+token.mjs
+.env
+.env.*
+
+# Зависимости и системный мусор
+node_modules/
+.DS_Store
+*.log
