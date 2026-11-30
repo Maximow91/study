@@ -1,6 +1,13 @@
-// Слои зависят только сверху вниз: presentation → application → adapters.
-// Каждый слой — объектный литерал, нижний слой ничего не знает о верхних.
+import { serve } from "@hono/node-server";
+import { httpApp } from "./presentation/http-app.mjs";
+import { telegramApiClient } from "./adapters/telegram-api-client.mjs";
 
-import { httpServer } from "./presentation/http-server.mjs";
+const PORT = Number(process.env.PORT ?? 3002);
 
-httpServer.start();
+serve({ fetch: httpApp.fetch, port: PORT }, async (info) => {
+  console.log(`Server is running on http://localhost:${info.port}`);
+
+  const webhookUrl = "https://tables-involved-con-guards.trycloudflare.com" + "/telegram/webhook";
+  const result = await telegramApiClient.setWebhook(webhookUrl);
+  console.log("setWebhook:", result);
+});
