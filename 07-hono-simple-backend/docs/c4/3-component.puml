@@ -1,0 +1,35 @@
+@startuml component
+!include <C4/C4_Component>
+
+title Echo bot: Components (HTTP application)
+
+skinparam nodesep 110
+skinparam ranksep 60
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+Container(tunnel, "cloudflared", "Cloudflare Tunnel agent", "Forwards requests to localhost:3002")
+ContainerDb(secrets, "token.mjs", "ES module, not in git", "TELEGRAM_TOKEN, WEBHOOK_SECRET")
+
+Container_Boundary(app, "HTTP application (Node.js 20 + Hono)") {
+  Component(index, "index.mjs", "Entry point", "serve on PORT (3002 by default), then setWebhook(webhookUrl)")
+
+  Component(httpApp, "httpApp", "presentation, Hono", "Mounts routers with route('/telegram'), unknown path: 404 Not Found")
+  Component(router, "telegramWebhookRouter", "presentation, Hono sub-router", "POST /webhook: checks the secret (otherwise 401), update → { chatId, text }, skips updates without text")
+
+  Component(useCase, "echoMessageUseCase", "application", "execute({ chatId, text }): waits replyDelayMs (5 s) and replies with I repeat after you: text")
+
+  Component(client, "telegramApiClient", "adapters", "getUpdates(offset), sendMessage(chatId, text), setWebhook(webhookUrl)")
+}
+
+Rel(tunnel, httpApp, "POST /telegram/webhook", "HTTP")
+Rel(index, httpApp, "serve({ fetch: httpApp.fetch })")
+Rel(index, client, "setWebhook(webhookUrl)")
+Rel(httpApp, router, "route('/telegram')")
+Rel(router, secrets, "WEBHOOK_SECRET", "import")
+Rel(router, useCase, "execute({ chatId, text })")
+Rel(useCase, client, "sendMessage(chatId, text)")
+Rel(client, secrets, "TELEGRAM_TOKEN, WEBHOOK_SECRET", "import")
+Rel(client, telegram, "setWebhook, sendMessage", "HTTPS, JSON")
+
+SHOW_LEGEND()
+@enduml

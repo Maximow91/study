@@ -1,0 +1,29 @@
+@startuml container
+!include <C4/C4_Container>
+
+title Echo bot: Containers
+
+LAYOUT_LEFT_RIGHT()
+skinparam nodesep 70
+skinparam ranksep 110
+
+Person(user, "Telegram user", "Writes to the bot in the messenger")
+
+System_Ext(telegram, "Telegram", "Messenger and Bot API (api.telegram.org)")
+System_Ext(cloudflare, "Cloudflare Edge", "Quick Tunnel: *.trycloudflare.com, HTTPS")
+
+System_Boundary(bot, "Echo bot") {
+  Container(app, "HTTP application", "Node.js 20, Hono, @hono/node-server", "Receives the webhook on port 3002, replies to the user through the Bot API. Run: npm start")
+  Container(tunnel, "cloudflared", "Cloudflare Tunnel agent", "Keeps an outbound connection to Cloudflare and forwards requests to localhost:3002. Run: npm run tunnel")
+  ContainerDb(secrets, "token.mjs", "ES module, not in git", "TELEGRAM_TOKEN, WEBHOOK_SECRET")
+}
+
+Rel(user, telegram, "Sends a message, receives the reply", "Telegram client")
+Rel(telegram, cloudflare, "Delivers the update with the secret in a header", "HTTPS POST /telegram/webhook")
+Rel(cloudflare, tunnel, "Passes the request", "QUIC, connection opened from inside")
+Rel(tunnel, app, "Forwards the request", "HTTP, localhost:3002")
+Rel(app, secrets, "Reads the token and the secret", "import")
+Rel(app, telegram, "setWebhook, sendMessage", "HTTPS, JSON")
+
+SHOW_LEGEND()
+@enduml
