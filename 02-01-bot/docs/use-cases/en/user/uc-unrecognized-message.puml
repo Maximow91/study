@@ -1,0 +1,22 @@
+@startuml UC_UnrecognizedMessage
+' Source: docs/specs/01-currency-exchange.md — FR-1, FR-1.4, FR-1.5, FR-4, FR-4.1, AC-2…AC-4, AC-11; docs/specs/02-weather.md — FR-1, FR-4, FR-4.1, AC-8
+title Scenario — A message the bot doesn't recognize (default reply)
+actor "User" as user
+participant "Bot" as bot
+
+user -> bot : Sends something that isn't a bot command:\ntext ("hello"), an unknown command (/foo),\na message without text (sticker, photo)
+activate bot
+bot --> user : "Happy to help, choose a command:\n/convert ~<amount> ~<from currency> ~<to currency> — conversion, for example /convert 100 USD EUR\n/weather ~<city> — current weather, for example /weather Minsk"
+deactivate bot
+
+note right of bot
+    The phrase "Happy to help, choose a command"
+    is mandatory.
+    The list has only useful commands;
+    /start is not in it.
+    The echo reply "🐒 I repeat after you"
+    no longer comes.
+    The bot ignores an edited message
+    and doesn't reply.
+end note
+@enduml

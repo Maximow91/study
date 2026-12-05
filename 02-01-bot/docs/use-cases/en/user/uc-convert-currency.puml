@@ -1,0 +1,34 @@
+@startuml UC_ConvertCurrency
+' Source: docs/specs/01-currency-exchange.md — FR-1, FR-3, section 6, NFR-1, AC-5…AC-9; docs/specs/02-weather.md — NFR-1, AC-9
+title Scenario — Currency conversion (/convert)
+actor "User" as user
+participant "Bot" as bot
+
+user -> bot : /convert ~<amount> ~<from currency> ~<to currency>\nfor example /convert 100 USD EUR
+activate bot
+alt the request is valid
+    bot --> user : "💱 100 USD = 89.318 EUR\nRate on 2026-11-10: 1 USD = 0.89318 EUR"
+else parameters are missing or the amount / currency code format is wrong\n(/convert, /convert abc USD EUR, /convert 100 USD)
+    bot --> user : "🤔 I didn't understand the request.\nFormat: /convert ~<amount> ~<from currency> ~<to currency>\nExample: /convert 100 USD EUR"
+else the rate service doesn't know the currency\n(/convert 100 USD XXX)
+    bot --> user : "❌ I don't know this currency (…).\nFormat: /convert ~<amount> ~<from currency> ~<to currency>\nExample: /convert 100 USD EUR"
+else the rate service is unavailable or returned an error
+    bot --> user : "⚠️ The exchange rate service is unavailable right now, try again later."
+end
+deactivate bot
+
+note right of bot
+    The amount is a positive number,
+    decimal part after a dot or a comma (12.5, 12,5).
+    Zero, negative numbers and text are not allowed.
+    ISO 4217 currency codes and some cryptocurrencies (BTC),
+    case-insensitive: usd = USD.
+    Same currency on both sides — rate 1.
+    Result — at most 4 decimal places,
+    thousands are separated: 1,152.375.
+    Date — the rate date returned by the service.
+    ----
+    The command is case-insensitive: /Convert.
+    In a group: /convert@bot_name.
+end note
+@enduml

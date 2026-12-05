@@ -1,0 +1,32 @@
+@startuml UC_Weather
+' Source: docs/specs/02-weather.md — FR-1, FR-2, FR-2.1, FR-2.2, section 6, NFR-2, NFR-3, AC-1…AC-6
+title Scenario — Weather in a city (/weather)
+actor "User" as user
+participant "Bot" as bot
+
+user -> bot : /weather ~<city>\nfor example /weather Minsk
+activate bot
+alt the city is found
+    bot --> user : "🌤 Minsk, Belarus (2026-11-11 14:30)\nOvercast, 3°C (feels like -0.4°C)\nWind 14.4 km/h, humidity 81%"
+else no city given\n(/weather)
+    bot --> user : "🤔 No city given.\nFormat: /weather ~<city>\nExample: /weather Minsk"
+else the service didn't find the city\n(/weather Nowhereville)
+    bot --> user : "❌ Couldn't find the city “Nowhereville”.\nFormat: /weather ~<city>\nExample: /weather Minsk"
+else the weather service is unavailable, the key is wrong, or any other error
+    bot --> user : "⚠️ The weather service is unavailable right now, try again later."
+end
+deactivate bot
+
+note right of bot
+    The city is all the text after the command
+    and may have several words:
+    New York, Nizhny Novgorod.
+    At least Russian and English.
+    City and country — as the service returned them;
+    the weather description comes in Russian.
+    The API key is never shown to the user.
+    ----
+    The command is case-insensitive: /Weather.
+    In a group: /weather@bot_name.
+end note
+@enduml

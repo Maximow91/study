@@ -1,0 +1,25 @@
+@startuml UC_StartGreeting
+' Source: docs/specs/01-currency-exchange.md — FR-1, FR-2, FR-2.1, AC-1; docs/specs/02-weather.md — FR-3, AC-7
+title Scenario — Getting to know the bot (/start)
+actor "User" as user
+participant "Bot" as bot
+
+== First contact ==
+user -> bot : Sends /start
+activate bot
+alt The Telegram profile has a first name
+    bot --> user : "👋 Hi, Anya! I can convert currencies and show the weather.\nTry, for example:\n/convert 100 USD EUR\n/weather Minsk"
+else The profile has no first name
+    bot --> user : "👋 Hi! I can convert currencies and show the weather.\nTry, for example:\n/convert 100 USD EUR\n/weather Minsk"
+end
+deactivate bot
+
+note right of bot
+    The user sees right away
+    what the bot can do and gets
+    ready-made command examples.
+    ----
+    The command is case-insensitive: /START.
+    In a group: /start@bot_name.
+end note
+@enduml
