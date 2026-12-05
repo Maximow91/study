@@ -1,0 +1,19 @@
+@startuml context
+!include <C4/C4_Context>
+
+title Echo bot: System Context
+
+Person(user, "Telegram user", "Writes to the bot in the messenger")
+
+System(bot, "Echo bot", "Repeats the message text after 5 seconds: I repeat after you: ...")
+
+System_Ext(telegram, "Telegram", "Messenger and Bot API (api.telegram.org)")
+System_Ext(cloudflare, "Cloudflare Quick Tunnel", "Public HTTPS address *.trycloudflare.com for the local server")
+
+Rel(user, telegram, "Sends a message, receives the reply", "Telegram client")
+Rel(telegram, cloudflare, "Delivers the update", "HTTPS POST /telegram/webhook")
+Rel(cloudflare, bot, "Forwards the request", "tunnel")
+Rel(bot, telegram, "Registers the webhook, sends the reply", "HTTPS, Bot API")
+
+SHOW_LEGEND()
+@enduml

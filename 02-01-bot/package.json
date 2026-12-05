@@ -1,0 +1,16 @@
+{
+  "name": "02-01-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.mjs",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "tunnel": "cloudflared tunnel --url http://localhost:3002"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

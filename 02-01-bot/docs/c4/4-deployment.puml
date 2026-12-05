@@ -1,0 +1,34 @@
+@startuml deployment
+!include <C4/C4_Deployment>
+
+title Echo bot: Deployment (local development)
+
+Deployment_Node(mac, "Developer's MacBook", "macOS, arm64") {
+  Deployment_Node(node, "Node.js", "v20, pnpm start process") {
+    Container(app, "HTTP application", "Hono, @hono/node-server", "Listens on port 3002")
+  }
+  Deployment_Node(cfd, "cloudflared", "Homebrew, pnpm tunnel process") {
+    Container(tunnel, "Tunnel agent", "cloudflared", "Quick Tunnel without an account, forwards requests to localhost:3002")
+  }
+  Deployment_Node(fs, "File system", "01-bot repository root") {
+    ContainerDb(secrets, "token.mjs", "ES module, in .gitignore", "TELEGRAM_TOKEN, WEBHOOK_SECRET")
+  }
+}
+
+Deployment_Node(cf, "Cloudflare", "Global edge network") {
+  Container_Ext(edge, "trycloudflare.com", "Quick Tunnel", "Random HTTPS address, changes on every tunnel start")
+}
+
+Deployment_Node(tg, "Telegram", "Telegram cloud") {
+  Container_Ext(botApi, "Bot API", "api.telegram.org", "Stores the webhook address and the secret, delivers updates")
+}
+
+Rel(tunnel, edge, "Opens the connection from inside", "QUIC, outbound port 7844")
+Rel(botApi, edge, "Update", "HTTPS POST /telegram/webhook")
+Rel(edge, tunnel, "Passes the request", "over the open connection")
+Rel(tunnel, app, "Forwards the request", "HTTP, localhost:3002")
+Rel(app, secrets, "Reads on startup", "import")
+Rel(app, botApi, "setWebhook, sendMessage", "HTTPS, JSON")
+
+SHOW_LEGEND()
+@enduml
